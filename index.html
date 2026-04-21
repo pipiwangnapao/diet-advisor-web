@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>饮食建议工具 V6</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .version {
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-left: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-emergency {
+            background: #fee;
+            border-left: 4px solid #f44;
+            color: #c00;
+        }
+
+        .alert-warning {
+            background: #fff4e5;
+            border-left: 4px solid #ff9800;
+            color: #e65100;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .result-content {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .scenarios {
+            margin-top: 20px;
+        }
+
+        .scenario-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .scenario-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .scenario-detail {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .scenario-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .scenario-item label {
+            color: #999;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .scenario-item .value {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .scenario-desc {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f7ff;
+            border-radius: 5px;
+            color: #0066cc;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .scenario-detail {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 饮食建议工具</h1>
+            <p class="version">V6版本 - 包含趋势分析和紧急干预</p>
+        </div>
+
+        <form id="dataForm">
+            <div class="form-section">
+                <h2>📊 基础数据</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="milk_phe">普奶苯 *</label>
+                        <input type="number" id="milk_phe" required step="0.1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="protein_phe">高蛋白苯 *</label>
+                        <input type="number" id="protein_phe" required step="0.1" min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="special_milk_g">特奶克数 *</label>
+                        <input type="number" id="special_milk_g" required step="0.1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="phe_current">血值（本周）*</label>
+                        <input type="number" id="phe_current" required step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="weight_kg">体重(kg) *</label>
+                        <input type="number" id="weight_kg" required step="0.1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="weight_gain_kg">本周体重增长(kg)</label>
+                        <input type="number" id="weight_gain_kg" step="0.01" value="0.2">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>📈 历史数据（用于趋势分析）</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phe_last_week">上周血值</label>
+                        <input type="number" id="phe_last_week" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="phe_2weeks_ago">前周血值</label>
+                        <input type="number" id="phe_2weeks_ago" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phe_last_total">上周总苯摄入</label>
+                        <input type="number" id="phe_last_total" step="0.1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="phe_2weeks_total">前周总苯摄入</label>
+                        <input type="number" id="phe_2weeks_total" step="0.1" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>⚙️ 其他设置</h2>
+                <div class="form-group full-width">
+                    <label>是否生病/发烧？</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="is_sick" value="0" checked>
+                            否
+                        </label>
+                        <label>
+                            <input type="radio" name="is_sick" value="1">
+                            是
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group full-width" id="sick_note_group" style="display: none;">
+                    <label for="sick_note">病情说明</label>
+                    <input type="text" id="sick_note">
+                </div>
+                <div class="form-group full-width">
+                    <label for="allow_milk_change">奶量调整偏好</label>
+                    <select id="allow_milk_change">
+                        <option value="keep">保持总奶量不变（只调整比例）</option>
+                        <option value="increase">可以增加总奶量</option>
+                        <option value="decrease">可以减少总奶量</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-primary">生成建议</button>
+                <button type="reset" class="btn-secondary">重置</button>
+            </div>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在分析...</p>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div id="alertBox"></div>
+            <div class="result-content" id="resultContent"></div>
+            <div class="scenarios" id="scenarios"></div>
+        </div>
+    </div>
+
+    <script src="algorithm.js"></script>
+    <script>
+        // 生病选项切换
+        document.querySelectorAll('input[name="is_sick"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const sickNoteGroup = document.getElementById('sick_note_group');
+                sickNoteGroup.style.display = e.target.value === '1' ? 'block' : 'none';
+            });
+        });
+
+        // 表单提交
+        document.getElementById('dataForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // 显示加载
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultSection').classList.remove('show');
+
+            // 收集数据
+            const data = {
+                milk_phe: parseFloat(document.getElementById('milk_phe').value),
+                protein_phe: parseFloat(document.getElementById('protein_phe').value),
+                special_milk_g: parseFloat(document.getElementById('special_milk_g').value),
+                phe_current: parseFloat(document.getElementById('phe_current').value),
+                weight_kg: parseFloat(document.getElementById('weight_kg').value),
+                phe_last_week: parseFloat(document.getElementById('phe_last_week').value) || null,
+                phe_2weeks_ago: parseFloat(document.getElementById('phe_2weeks_ago').value) || null,
+                phe_last_total: parseFloat(document.getElementById('phe_last_total').value) || null,
+                phe_2weeks_total: parseFloat(document.getElementById('phe_2weeks_total').value) || null,
+                weight_gain_kg: parseFloat(document.getElementById('weight_gain_kg').value) || 0.2,
+                is_sick: document.querySelector('input[name="is_sick"]:checked').value === '1',
+                sick_note: document.getElementById('sick_note').value || '',
+                allow_milk_change: document.getElementById('allow_milk_change').value
+            };
+
+            // 模拟异步处理
+            setTimeout(() => {
+                try {
+                    const result = getRecommendations(data);
+                    displayResult(result);
+                } catch (error) {
+                    alert('计算出错：' + error.message);
+                } finally {
+                    document.getElementById('loading').classList.remove('show');
+                }
+            }, 500);
+        });
+
+        function displayResult(result) {
+            // 显示警告框
+            const alertBox = document.getElementById('alertBox');
+            let alertClass = 'alert-success';
+            if (result.priority.includes('🚨')) {
+                alertClass = 'alert-emergency';
+            } else if (result.priority.includes('⚠️')) {
+                alertClass = 'alert-warning';
+            }
+
+            alertBox.innerHTML = `
+                <div class="alert ${alertClass}">
+                    <strong>${result.priority}</strong> - ${result.status}
+                </div>
+            `;
+
+            // 显示说明
+            document.getElementById('resultContent').textContent = result.explanation;
+
+            // 显示方案
+            const scenariosDiv = document.getElementById('scenarios');
+            if (result.scenarios && Object.keys(result.scenarios).length > 0) {
+                let scenariosHTML = '<h2 style="margin-bottom: 20px; color: #333;">📋 建议方案</h2>';
+
+                for (const [name, scenario] of Object.entries(result.scenarios)) {
+                    if (scenario.milk_phe !== undefined) {
+                        scenariosHTML += `
+                            <div class="scenario-card">
+                                <h3>${name}</h3>
+                                <div class="scenario-detail">
+                                    <div class="scenario-item">
+                                        <label>普奶苯</label>
+                                        <div class="value">${scenario.milk_phe.toFixed(0)}</div>
+                                    </div>
+                                    <div class="scenario-item">
+                                        <label>高蛋白苯</label>
+                                        <div class="value">${(scenario.protein_phe || 0).toFixed(1)}</div>
+                                    </div>
+                                    <div class="scenario-item">
+                                        <label>特奶</label>
+                                        <div class="value">${scenario.special_milk_g.toFixed(0)}g</div>
+                                    </div>
+                                    <div class="scenario-item">
+                                        <label>总苯</label>
+                                        <div class="value">${(scenario.total_phe || 0).toFixed(1)}</div>
+                                    </div>
+                                </div>
+                                <div class="scenario-desc">${scenario.desc}</div>
+                            </div>
+                        `;
+                    }
+                }
+
+                scenariosDiv.innerHTML = scenariosHTML;
+            } else {
+                scenariosDiv.innerHTML = '';
+            }
+
+            // 显示结果区域
+            document.getElementById('resultSection').classList.add('show');
+
+            // 滚动到结果
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
